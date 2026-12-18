@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Four Bins · a week of your waste, sorted</title>
-<meta name="description" content="Log what your household throws for a week. See how much you kept out of landfill and the one item you keep getting wrong.">
+<meta name="description" content="Log what your household throws for a week. See your sorting accuracy and the one item you keep getting wrong.">
 <meta name="theme-color" content="#FFFFFF">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23FFFFFF'/><text x='50' y='74' font-size='72' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%230B5CFF'>4</text></svg>">
 <link rel="stylesheet" href="styles.css">
@@ -18,6 +18,11 @@
       <p class="sub" id="weekLabel">This week</p>
     </div>
   </header>
+
+  <div class="banner" id="sampleBanner" hidden>
+    <span>Sample week. This is not your log.</span>
+    <button type="button" id="exitSample">Back to my log</button>
+  </div>
 
   <!-- LOG ------------------------------------------------------------ -->
   <section id="view-log" class="view">
@@ -76,6 +81,7 @@
         <div class="fact"><span>Items logged</span><b id="statItems">0</b></div>
         <div class="fact"><span>Wrong bin</span><b id="statWrong">0</b></div>
       </div>
+      <p class="muted" id="unlistedNote" hidden></p>
     </div>
 
     <div class="section" id="worstBox" hidden>
@@ -85,6 +91,11 @@
         <p id="worstBody"></p>
         <p class="fix" id="worstRule"></p>
       </div>
+    </div>
+
+    <div class="section" id="pastBox" hidden>
+      <h2>Earlier this week</h2>
+      <div id="pastList"></div>
     </div>
 
     <div class="section">
