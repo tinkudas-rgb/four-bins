@@ -34,11 +34,15 @@ Until then the page is complete and the search covers the same rules.
 
 ## The supported set
 
-The camera is built for a defined set of household items, and says so when something falls outside it rather than guessing. The set is listed in `data.js` as `SUPPORTED`:
+The camera is built for a defined set of household items that look unmistakably like themselves in a photo. It says so when something falls outside the set rather than guessing. The list is in `data.js` as `SUPPORTED`:
 
-banana peel, vegetable peels, fruit scraps, leftover food, leftover rice, tea leaves, egg shells, coconut shell, newspaper, cardboard box, plastic water bottle, milk packet, chips packet, tetra pack, glass bottle, metal can, aluminium foil, old clothes, footwear, sanitary napkin, diaper, AA battery, CFL bulb, tube light, charger, earphones, old mobile phone, expired tablets, paint can, aerosol can.
+plastic water bottle, glass bottle, metal can, newspaper, cardboard box, milk packet, tetra pack, banana peel, egg shells, tea leaves, coconut shell, AA battery, CFL bulb, tube light, old mobile phone, charger, diaper, paint can, aerosol can.
 
-Anything else: the page says it is not in the camera's list yet and hands over to the search box, which covers 70 items. Widening the set is the next step, not a promise.
+Ambiguous items are deliberately out: foil, flexible wrappers, chips packets, clothes, footwear, sanitary napkins, earphones. A photo of those could reasonably be several different objects, and a wrong confident answer is worse than a question.
+
+Everything outside the set falls back to the search box, which covers 70 items. Each supported item carries its bin, the rule it cites, what to do before it goes out, what happens after collection, and its approximate weight.
+
+Widening the set is the next step, not a promise.
 
 ## How it works
 
