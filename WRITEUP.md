@@ -23,9 +23,11 @@ You point it at the item. It works out what it is and answers using Chennai's ru
 
 ## The supported set
 
-The camera covers a defined list of 30 common household items: peels, food leftovers, tea leaves, egg shells, coconut shell, newspaper, cardboard, plastic bottle, milk packet, chips packet, tetra pack, glass bottle, metal can, foil, clothes, footwear, sanitary napkin, diaper, AA battery, CFL bulb, tube light, charger, earphones, old phone, expired tablets, paint can, aerosol can.
+The camera covers 19 household items that look unmistakably like themselves in a photo: plastic water bottle, glass bottle, metal can, newspaper, cardboard box, milk packet, tetra pack, banana peel, egg shells, tea leaves, coconut shell, AA battery, CFL bulb, tube light, old mobile phone, charger, diaper, paint can, aerosol can.
 
-Anything outside it falls back to the search, which covers 70 items, and the page says plainly that the item is not in the camera's list yet. Scoped and finished beats wide and guessing. Widening the set is the next step.
+Ambiguous items are deliberately out: foil, flexible wrappers, chips packets, clothes, footwear, sanitary napkins, earphones. A photo of those could be several different objects, and a wrong confident answer is worse than a question.
+
+Everything outside the set falls back to the search, which covers 70 items, and the page says plainly that the item is not in the camera's list yet. Scoped and finished beats wide and guessing. Widening the set is the next step.
 
 ## How it was built
 
