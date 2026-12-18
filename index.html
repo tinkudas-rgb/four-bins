@@ -26,7 +26,19 @@
       <label class="lbl" for="q">What did you throw away?</label>
       <input id="q" type="search" placeholder="Banana peel, battery, diaper" autocomplete="off" autocapitalize="none" spellcheck="false">
       <div id="results" class="results" hidden></div>
+
+      <div class="photo-actions" id="photoActions" hidden>
+        <button class="btn" id="cameraBtn" type="button">Take a photo</button>
+        <button class="btn secondary" id="photoBtn" type="button">Choose a photo</button>
+      </div>
+      <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+      <input id="photoFile" type="file" accept="image/*" hidden>
+      <p class="privacy" id="privacyNote" hidden>A photo is sent to Google's Gemini to be identified. Nothing is stored on a server.</p>
+
+      <button class="link" id="sampleBtn" type="button">See a sample week</button>
     </div>
+
+    <div id="vision" class="vision" hidden></div>
 
     <div id="feedback" class="feedback" hidden aria-live="polite"></div>
 
@@ -39,14 +51,12 @@
       <p class="empty" id="todayEmpty">Nothing logged yet. Search above to add the first thing.</p>
     </div>
 
-    <button class="link" id="sampleBtn" type="button">Load a sample week to see how it works</button>
-
     <div class="section" style="margin-top:22px">
       <h2>How it works</h2>
       <ol class="steps">
-        <li>Search the thing you threw away.</li>
+        <li>Point the camera at the thing, or type its name.</li>
         <li>Tap the bin you actually put it in.</li>
-        <li>Your week shows what stayed out of landfill, and the one item to fix.</li>
+        <li>Your week shows your sorting accuracy, and the one item to fix.</li>
       </ol>
     </div>
 
