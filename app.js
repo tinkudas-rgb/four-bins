@@ -528,6 +528,23 @@ async function analysePhoto(file) {
   }
 }
 
+// The camera only appears if the Worker answers, so a copy with no Worker
+// deployed is a clean search-only app rather than two dead buttons.
+async function checkVision() {
+  const actions = $("#photoActions");
+  const note = $("#privacyNote");
+  try {
+    const response = await fetch(VISION_URL + "health", { method: "GET" });
+    const data = await response.json();
+    if (!response.ok || !data.ok) throw new Error("off");
+    actions.hidden = false;
+    note.hidden = false;
+  } catch (err) {
+    actions.hidden = true;
+    note.hidden = true;
+  }
+}
+
 function showVisionProblem(kind) {
   const box = $("#vision");
   box.hidden = false;
@@ -1011,3 +1028,4 @@ function wire() {
 wire();
 render();
 setView("log");
+checkVision();
