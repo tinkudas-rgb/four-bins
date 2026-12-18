@@ -107,6 +107,43 @@ const BIN_PREP = {
   hazardous: "Keep it dry and separate, and take it to the collection point rather than the bin."
 };
 
+
+// Prep and destination for every item the camera supports, and for the
+// common search items. Prep is what to do before it goes out; next is what
+// happens to it after collection. Both are plain sentences on purpose.
+const ITEM_DETAIL = {
+  "Banana peel": { prep: "Keep it loose or in a paper bag, not tied inside a plastic cover.", next: "Composted or bio-methanated." },
+  "Vegetable peels": { prep: "Drain the water and keep it out of plastic bags.", next: "Composted or bio-methanated." },
+  "Fruit scraps": { prep: "Drain the liquid first.", next: "Composted or bio-methanated." },
+  "Leftover food": { prep: "Strain the gravy and keep it out of its plastic packet.", next: "Composted or bio-methanated." },
+  "Leftover rice": { prep: "Drain it and put it straight in the wet bin.", next: "Composted or bio-methanated." },
+  "Tea leaves": { prep: "Let it cool and drain the water.", next: "Composted." },
+  "Egg shells": { prep: "Crush them so they break down faster.", next: "Composted." },
+  "Coconut shell": { prep: "Break it into smaller pieces.", next: "Composted, though it takes months." },
+  "Newspaper": { prep: "Keep it dry and stack it flat.", next: "Sorted at a recovery facility and sold for recycling." },
+  "Cardboard box": { prep: "Flatten it and remove the tape.", next: "Sorted at a recovery facility and recycled." },
+  "Plastic water bottle": { prep: "Empty it, rinse it, squeeze it flat, cap on.", next: "Sorted at a recovery facility and sold for recycling." },
+  "Milk packet": { prep: "Rinse it and let it dry, or it spoils the rest of the dry waste.", next: "Sorted at a recovery facility, then recycled or sent for energy recovery." },
+  "Chips packet": { prep: "Empty the crumbs and keep it dry.", next: "Not recyclable. It goes to landfill or to a cement kiln as fuel." },
+  "Tetra pack": { prep: "Rinse it, flatten it, keep the straw out.", next: "Sent to a facility that separates the paper from the plastic and foil." },
+  "Glass bottle": { prep: "Rinse it and keep it separate so it does not cut anyone.", next: "Sorted and sent for glass recycling." },
+  "Metal can": { prep: "Rinse it and press it down if you can.", next: "Sorted and sold as scrap metal." },
+  "Aluminium foil": { prep: "Clean it and roll it into a ball so it does not blow away.", next: "Sorted with metals and recycled." },
+  "Old clothes": { prep: "Wash and bag them separately; they are worth giving away first.", next: "Sorted for reuse or textile recycling." },
+  "Footwear": { prep: "Tie the pair together so it stays one item.", next: "Sorted for reuse or landfill." },
+  "Sanitary napkin": { prep: "Wrap it in paper and keep it away from the dry bin.", next: "Landfill. It cannot be recycled." },
+  "Diaper": { prep: "Wrap it and keep it apart from everything else.", next: "Landfill. It cannot be recycled." },
+  "AA battery": { prep: "Tape the ends or bag them so they do not short against each other.", next: "Taken to a hazardous collection point for safe disposal." },
+  "CFL bulb": { prep: "Keep it unbroken; it contains mercury.", next: "Taken to a hazardous collection point." },
+  "Tube light": { prep: "Keep it unbroken and separate from glass you are recycling.", next: "Taken to a hazardous collection point." },
+  "Charger": { prep: "Coil it and keep it out of the dry bin.", next: "E-waste recycling, where the copper and plastics are recovered." },
+  "Earphones": { prep: "Keep them separate; small e-waste gets lost in a mixed bag.", next: "E-waste recycling." },
+  "Old mobile phone": { prep: "Wipe your data, remove the SIM and keep the battery in place.", next: "E-waste recycling, or a take-back scheme if the brand has one." },
+  "Expired tablets": { prep: "Keep them in the strip or bottle so they are not loose.", next: "Taken to a hazardous collection point, not flushed or binned." },
+  "Paint can": { prep: "Let any leftover paint dry out, then keep the can closed.", next: "Taken to a hazardous collection point." },
+  "Aerosol can": { prep: "Make sure it is empty and do not puncture it.", next: "Taken to a hazardous collection point." }
+};
+
 // n: name, a: aliases for search, b: bin, g: rough grams per item, note: optional
 const ITEMS = [
   // Wet, green
