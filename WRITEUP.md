@@ -18,7 +18,7 @@ A phone page that tells you which of Chennai's four bins a thing goes in, and ke
 
 ## How it was built
 
-Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies. Five files a judge can read in a few minutes, plus a Cloudflare Worker that is in the repo but not deployed.
+Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies. Five files a judge can read in a few minutes. A sixth file, `vision-worker.js`, holds the camera proxy; it is in the repo and not deployed.
 
 - `data.js` holds the four streams, the item list, the supported set and the rules text as plain objects.
 - `app.js` holds the state, the week maths, the search, the camera, the share card.
@@ -38,7 +38,7 @@ The interesting part of segregation is not the four bins, it is the twenty ambig
 
 ## What's next
 
-- A camera path for the ambiguous items, once the tested set is solid.
+- Deploy the camera path that is already written, then widen the tested set.
 - Month and year views, so a household can see whether a change stuck.
 - A reminder when the hazardous collection day comes round.
 
