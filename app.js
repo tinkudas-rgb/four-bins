@@ -597,13 +597,18 @@ function renderVision(result) {
 
   const name = (result.item || "").trim();
   const matched = ITEMS.find((i) => i.n.toLowerCase() === (result.matched_item || "").toLowerCase()) || null;
+  const tested = isSupported(matched ? matched.n : name);
 
-  if (!result.bin || result.bin === "unknown" || !isSupported(matched ? matched.n : name)) {
+  // Two layers. The tested items should be near certain. Anything else is the
+  // model reasoning from the four rules, and below a confidence threshold it
+  // must not answer at all: it hands over to the search.
+  const lowConfidence = !result.bin || result.bin === "unknown" || result.confidence === "low";
+  if (lowConfidence) {
     box.innerHTML = "";
     const head = document.createElement("p");
     head.className = "soft";
     head.textContent =
-      "That one is not in the camera's list yet" + (name ? " (" + name + ")" : "") + ". Type the name below and the search will sort it.";
+      "I am not sure enough about this one" + (name ? " (" + name + ")" : "") + " to tell you a bin. Type the name below and the search will sort it.";
     box.appendChild(head);
     const button = document.createElement("button");
     button.type = "button";
@@ -624,7 +629,8 @@ function renderVision(result) {
 
   const label = document.createElement("p");
   label.className = "soft";
-  label.textContent = "That looks like " + (name || "this") + ".";
+  label.textContent =
+    "That looks like " + (name || "this") + (tested ? ", one of the tested items." : ".");
 
   const binName = document.createElement("h3");
   binName.className = "vision-bin";
@@ -645,12 +651,13 @@ function renderVision(result) {
   next.className = "soft";
   next.textContent = "After collection: " + (result.next || BIN_NEXT[result.bin]);
 
-  const lowConfidence = result.confidence && result.confidence !== "high";
   const caution = document.createElement("p");
   caution.className = "soft";
-  caution.textContent = lowConfidence
-    ? "The camera is not fully sure about this one. Check it against the rule above before you trust it."
-    : "";
+  caution.textContent = tested
+    ? result.confidence === "high"
+      ? ""
+      : "The camera is fairly sure. Check the rule above before you trust it."
+    : "This is not one of the tested items. The answer comes from the four rules above, not from a checked list, so check it before you trust it.";
 
   const actions = document.createElement("div");
   actions.className = "vision-actions";
