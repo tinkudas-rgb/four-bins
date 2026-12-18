@@ -3,6 +3,10 @@
 // Everything the person logs stays in this browser (localStorage).
 
 const STORE_KEY = "fourbins.v1";
+const VISION_URL = "https://four-bins-vision.kannaatinku67.workers.dev/";
+const CACHE_KEY = "fourbins.cache.v1";   // photo hash -> result, so the same photo costs nothing twice
+const CALLS_KEY = "fourbins.calls.v1";   // { day, count }, so one household cannot burn the quota
+const DAILY_CAP = 30;
 const UNLISTED_GRAMS = 50; // rough estimate for items not in the list
 
 const $ = (sel) => document.querySelector(sel);
@@ -382,7 +386,271 @@ function showFeedback(entry) {
   }
 }
 
+
+/* ------------------------------------------------------------- camera */
+
+// The photo path: send the picture to the Worker, get a bin back, show the
+// reason and the rule, and let the person log it in one tap. Any failure
+// falls back to the search box rather than guessing.
+function isSupported(name) {
+  const n = String(name || "").trim().toLowerCase();
+  if (!n) return false;
+  return SUPPORTED.some((s) => {
+    const t = s.toLowerCase();
+    return t === n || n.includes(t) || t.includes(n);
+  });
+}
+
+function readJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (err) {
+    return fallback;
+  }
+}
+
+function writeJSON(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (err) {
+    // Storage can be refused. The camera still works, it just cannot remember.
+  }
+}
+
+// A tiny average hash of the photo, so the same picture does not cost a call twice.
+function photoHash(canvas) {
+  const small = document.createElement("canvas");
+  small.width = 16;
+  small.height = 16;
+  const ctx = small.getContext("2d");
+  ctx.drawImage(canvas, 0, 0, 16, 16);
+  const data = ctx.getImageData(0, 0, 16, 16).data;
+  let total = 0;
+  const greys = [];
+  for (let i = 0; i < data.length; i += 4) {
+    const g = (data[i] + data[i + 1] + data[i + 2]) / 3;
+    greys.push(g);
+    total += g;
+  }
+  const mean = total / greys.length;
+  let bits = "";
+  for (const g of greys) bits += g > mean ? "1" : "0";
+  let hex = "";
+  for (let i = 0; i < bits.length; i += 4) hex += parseInt(bits.slice(i, i + 4), 2).toString(16);
+  return hex;
+}
+
+function callsLeftToday() {
+  const today = todayISO();
+  const record = readJSON(CALLS_KEY, null);
+  if (!record || record.day !== today) return DAILY_CAP;
+  return Math.max(0, DAILY_CAP - record.count);
+}
+
+function countCall() {
+  const today = todayISO();
+  const record = readJSON(CALLS_KEY, null);
+  const count = record && record.day === today ? record.count + 1 : 1;
+  writeJSON(CALLS_KEY, { day: today, count });
+}
+
+function downscale(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const max = 900;
+      const scale = Math.min(1, max / Math.max(img.width, img.height));
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      resolve({ dataUrl: canvas.toDataURL("image/jpeg", 0.82), hash: photoHash(canvas) });
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("image"));
+    };
+    img.src = url;
+  });
+}
+
+async function analysePhoto(file) {
+  const box = $("#vision");
+  box.hidden = false;
+  box.className = "vision";
+  box.innerHTML = "<p class='soft'>Looking at the photo.</p>";
+
+  let photo;
+  try {
+    photo = await downscale(file);
+  } catch (err) {
+    return showVisionProblem("error");
+  }
+
+  // The same photo twice costs nothing.
+  const cache = readJSON(CACHE_KEY, {});
+  if (cache[photo.hash]) {
+    renderVision(cache[photo.hash]);
+    return;
+  }
+
+  if (callsLeftToday() <= 0) {
+    return showVisionProblem("daily");
+  }
+
+  try {
+    const response = await fetch(VISION_URL, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        image: photo.dataUrl,
+        mime: "image/jpeg",
+        items: ITEMS.map((i) => ({ n: i.n, b: i.b }))
+      })
+    });
+
+    if (response.status === 429) return showVisionProblem("quota");
+    if (!response.ok) return showVisionProblem("error");
+
+    countCall();
+    const data = await response.json();
+    if (!data || !data.ok) {
+      return showVisionProblem(data && data.error === "quota" ? "quota" : "error");
+    }
+    cache[photo.hash] = data.result;
+    writeJSON(CACHE_KEY, cache);
+    renderVision(data.result);
+  } catch (err) {
+    showVisionProblem(navigator.onLine === false ? "offline" : "error");
+  }
+}
+
+function showVisionProblem(kind) {
+  const box = $("#vision");
+  box.hidden = false;
+  box.className = "vision";
+  const messages = {
+    offline: "No connection, so the camera cannot check this. The search below still works and covers the same items.",
+    quota: "The camera has used up its free quota for now. The search below covers the same items.",
+    daily: "The camera has reached its limit for today on this phone. The search below covers the same items, and the camera works again tomorrow.",
+    error: "That photo did not come back with an answer. Try again, or type the name below."
+  };
+  box.innerHTML = "";
+  const p = document.createElement("p");
+  p.className = "soft";
+  p.textContent = messages[kind] || messages.error;
+  box.appendChild(p);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "link";
+  button.textContent = "Use the search instead";
+  button.addEventListener("click", () => $("#q").focus());
+  box.appendChild(button);
+}
+
+function renderVision(result) {
+  const box = $("#vision");
+  box.hidden = false;
+  box.className = "vision";
+
+  const name = (result.item || "").trim();
+  const matched = ITEMS.find((i) => i.n.toLowerCase() === (result.matched_item || "").toLowerCase()) || null;
+
+  if (!result.bin || result.bin === "unknown" || !isSupported(matched ? matched.n : name)) {
+    box.innerHTML = "";
+    const head = document.createElement("p");
+    head.className = "soft";
+    head.textContent =
+      "That one is not in the camera's list yet" + (name ? " (" + name + ")" : "") + ". Type the name below and the search will sort it.";
+    box.appendChild(head);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "link";
+    button.textContent = "Search for it";
+    button.addEventListener("click", () => {
+      const input = $("#q");
+      input.value = name;
+      input.focus();
+      input.dispatchEvent(new Event("input"));
+    });
+    box.appendChild(button);
+    return;
+  }
+
+  const bin = BINS[result.bin];
+  box.innerHTML = "";
+
+  const label = document.createElement("p");
+  label.className = "soft";
+  label.textContent = "That looks like " + (name || "this") + ".";
+
+  const binName = document.createElement("h3");
+  binName.className = "vision-bin";
+  binName.textContent = bin.name + " bin (" + bin.colour.toLowerCase() + ")";
+
+  const reason = document.createElement("p");
+  reason.textContent = result.reason || "";
+
+  const rule = document.createElement("p");
+  rule.className = "soft";
+  rule.textContent = result.rule || STREAM_RULES[result.bin];
+
+  const prep = document.createElement("p");
+  prep.className = "soft";
+  prep.textContent = "Before it goes out: " + (result.prep || BIN_PREP[result.bin]);
+
+  const next = document.createElement("p");
+  next.className = "soft";
+  next.textContent = "After collection: " + (result.next || BIN_NEXT[result.bin]);
+
+  const lowConfidence = result.confidence && result.confidence !== "high";
+  const caution = document.createElement("p");
+  caution.className = "soft";
+  caution.textContent = lowConfidence
+    ? "The camera is not fully sure about this one. Check it against the rule above before you trust it."
+    : "";
+
+  const actions = document.createElement("div");
+  actions.className = "vision-actions";
+
+  const logIt = document.createElement("button");
+  logIt.type = "button";
+  logIt.className = "btn";
+  logIt.textContent = "Log it in " + bin.name;
+  logIt.addEventListener("click", () => {
+    addEntry(
+      { name: matched ? matched.n : name || "Photo item", grams: matched ? matched.g : UNLISTED_GRAMS, correct: result.bin, unlisted: !matched },
+      result.bin,
+      1
+    );
+    box.hidden = true;
+    box.innerHTML = "";
+  });
+
+  const again = document.createElement("button");
+  again.type = "button";
+  again.className = "btn secondary";
+  again.textContent = "Try another photo";
+  again.addEventListener("click", () => $("#photo").click());
+
+  actions.appendChild(logIt);
+  actions.appendChild(again);
+
+  box.appendChild(label);
+  box.appendChild(binName);
+  box.appendChild(reason);
+  if (caution.textContent) box.appendChild(caution);
+  box.appendChild(rule);
+  box.appendChild(prep);
+  box.appendChild(next);
+  box.appendChild(actions);
+}
+
 /* ---------------------------------------------------------- bin sheet */
+
 
 function openBinSheet(item) {
   pendingItem = item;
@@ -684,6 +952,16 @@ function wire() {
   // Tabs
   for (const tab of document.querySelectorAll(".tabs button")) {
     tab.addEventListener("click", () => setView(tab.dataset.view));
+  }
+
+  $("#cameraBtn").addEventListener("click", () => $("#photo").click());
+  $("#photoBtn").addEventListener("click", () => $("#photoFile").click());
+  for (const input of ["#photo", "#photoFile"]) {
+    $(input).addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      event.target.value = "";
+      if (file) analysePhoto(file);
+    });
   }
 
   $("#shareBtn").addEventListener("click", shareCard);
