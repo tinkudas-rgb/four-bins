@@ -54,38 +54,28 @@ const SOURCES = [
 ];
 
 
-// The camera's supported set. Anything outside this list is out of scope for
-// the photo path and falls back to search, on purpose: a scoped set that works
-// beats a wide one that guesses.
+// The camera's supported set: items that look unmistakably like themselves in a
+// photo. Ambiguous things (foil, flexible wrappers, clothes, footwear, sanitary
+// pads, earphones) are deliberately left out, because a photo of them could be
+// several different objects. Anything outside this list falls back to search.
 const SUPPORTED = [
-  "Banana peel",
-  "Vegetable peels",
-  "Fruit scraps",
-  "Leftover food",
-  "Leftover rice",
-  "Tea leaves",
-  "Egg shells",
-  "Coconut shell",
-  "Newspaper",
-  "Cardboard box",
   "Plastic water bottle",
-  "Milk packet",
-  "Chips packet",
-  "Tetra pack",
   "Glass bottle",
   "Metal can",
-  "Aluminium foil",
-  "Old clothes",
-  "Footwear",
-  "Sanitary napkin",
-  "Diaper",
+  "Newspaper",
+  "Cardboard box",
+  "Milk packet",
+  "Tetra pack",
+  "Banana peel",
+  "Egg shells",
+  "Tea leaves",
+  "Coconut shell",
   "AA battery",
   "CFL bulb",
   "Tube light",
-  "Charger",
-  "Earphones",
   "Old mobile phone",
-  "Expired tablets",
+  "Charger",
+  "Diaper",
   "Paint can",
   "Aerosol can"
 ];
@@ -144,6 +134,8 @@ const ITEM_DETAIL = {
   "Aerosol can": { prep: "Make sure it is empty and do not puncture it.", next: "Taken to a hazardous collection point." }
 };
 
+// Weights (g) are hand-set approximations by the author, not measurements and
+// not from a published table. The interface shows them with a tilde.
 // n: name, a: aliases for search, b: bin, g: rough grams per item, note: optional
 const ITEMS = [
   // Wet, green
