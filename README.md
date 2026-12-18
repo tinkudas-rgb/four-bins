@@ -40,9 +40,9 @@ python3 -m http.server 8000
 - Greater Chennai Corporation press release 623, 28 October 2026: four mandatory streams under the Solid Waste Management Rules, 2026. <https://www.chennaicorporation.gov.in/news/news_20261028_3.pdf>
 - GCC Solid Waste Management Bye-Laws, Schedule III: the illustrative list of domestic hazardous waste, which is where batteries, CFLs, paints, medicines, cosmetics and e-waste are named. <https://chennaicorporation.gov.in/images/swm_bye_laws.pdf>
 
-## What "diverted" means here
+## What "sorting accuracy" means here
 
-The green and blue streams are the two Chennai actually composts or recycles. Sanitary and hazardous waste are counted as not diverted, because in practice they go to landfill or to a special collection point. The rate is weight based, not item based.
+It is the share of the weight you logged that went into the green or blue stream, out of everything you logged that week. It measures whether you sorted correctly, not what happened to the waste after collection, which this app cannot see. The green and blue streams are the two Chennai actually composts or recycles, which is where the four-stream rule comes from. The number is weight based, not item based.
 
 ## Honest limitations
 
