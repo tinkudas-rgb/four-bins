@@ -53,6 +53,60 @@ const SOURCES = [
   }
 ];
 
+
+// The camera's supported set. Anything outside this list is out of scope for
+// the photo path and falls back to search, on purpose: a scoped set that works
+// beats a wide one that guesses.
+const SUPPORTED = [
+  "Banana peel",
+  "Vegetable peels",
+  "Fruit scraps",
+  "Leftover food",
+  "Leftover rice",
+  "Tea leaves",
+  "Egg shells",
+  "Coconut shell",
+  "Newspaper",
+  "Cardboard box",
+  "Plastic water bottle",
+  "Milk packet",
+  "Chips packet",
+  "Tetra pack",
+  "Glass bottle",
+  "Metal can",
+  "Aluminium foil",
+  "Old clothes",
+  "Footwear",
+  "Sanitary napkin",
+  "Diaper",
+  "AA battery",
+  "CFL bulb",
+  "Tube light",
+  "Charger",
+  "Earphones",
+  "Old mobile phone",
+  "Expired tablets",
+  "Paint can",
+  "Aerosol can"
+];
+
+// What happens after collection, by stream. Used by search results and by the
+// camera card when the model does not supply its own line.
+const BIN_NEXT = {
+  wet: "Goes for composting or bio-methanation, so it never reaches a landfill.",
+  dry: "Goes to a material recovery facility to be sorted for recycling.",
+  sanitary: "Goes to landfill. It cannot be recycled, which is why it is kept separate and wrapped.",
+  hazardous: "Goes to a special collection point for safe disposal, not to the ordinary truck."
+};
+
+// What to do before it goes out, by stream, used when an item has no note.
+const BIN_PREP = {
+  wet: "Drain the liquid and keep it out of plastic bags.",
+  dry: "Rinse and dry it, and flatten boxes to save space.",
+  sanitary: "Wrap it in paper and keep it apart from everything else.",
+  hazardous: "Keep it dry and separate, and take it to the collection point rather than the bin."
+};
+
 // n: name, a: aliases for search, b: bin, g: rough grams per item, note: optional
 const ITEMS = [
   // Wet, green
