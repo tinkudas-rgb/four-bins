@@ -1,1 +1,5 @@
-
+# Cloudflare Worker that holds the vision proxy and the Gemini key.
+# The key itself is a Worker secret set in the Cloudflare dashboard.
+name = "four-bins-vision"
+main = "vision-worker.js"
+compatibility_date = "2026-12-01"
