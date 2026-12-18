@@ -229,7 +229,7 @@ function renderWeek() {
   // The headline number
   $("#rateNum").textContent = week.rate + "%";
   $("#rateCaption").textContent = week.total
-    ? fmtWeight(week.correctWeight) + " of " + fmtWeight(week.total) + " you logged went into the right stream"
+    ? fmtWeight(week.correctWeight) + " of " + fmtWeight(week.total) + " you logged was sorted correctly"
     : "Log something to see your week";
 
   $("#statTotal").textContent = fmtWeight(week.total);
