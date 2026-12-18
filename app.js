@@ -373,6 +373,13 @@ function showFeedback(entry) {
     note.textContent = STREAM_RULES[entry.correct];
     box.appendChild(head);
     box.appendChild(note);
+    const detail = ITEM_DETAIL[entry.item];
+    const prep = document.createElement("p");
+    prep.textContent = "Before it goes out: " + ((detail && detail.prep) || BIN_PREP[entry.correct]);
+    box.appendChild(prep);
+    const next = document.createElement("p");
+    next.textContent = "After collection: " + ((detail && detail.next) || BIN_NEXT[entry.correct]);
+    box.appendChild(next);
     return;
   }
 
@@ -385,6 +392,14 @@ function showFeedback(entry) {
   note.textContent = STREAM_RULES[correct.key];
   box.appendChild(head);
   box.appendChild(note);
+  const detail = ITEM_DETAIL[entry.item];
+  const prep = document.createElement("p");
+  prep.textContent = "Before it goes out: " + ((detail && detail.prep) || BIN_PREP[entry.correct]);
+  box.appendChild(prep);
+  const next = document.createElement("p");
+  next.textContent = "After collection: " + ((detail && detail.next) || BIN_NEXT[entry.correct]);
+  box.appendChild(next);
+
   const item = itemById(entry.item);
   if (item && item.note) {
     const extra = document.createElement("p");
