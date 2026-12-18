@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Four Bins · a week of your waste, sorted</title>
+<meta name="description" content="Log what your household throws for a week. See how much you kept out of landfill and the one item you keep getting wrong.">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231E1B16'/><text x='50' y='70' font-size='58' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23FAF7F2'>4</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">4</span>
+      <div>
+        <h1>Four Bins</h1>
+        <p class="sub" id="weekLabel">This week</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- LOG ------------------------------------------------------------ -->
+  <section id="view-log" class="view">
+
+    <div class="card">
+      <label class="lbl" for="q">What did you throw away?</label>
+      <input id="q" type="search" placeholder="Banana peel, battery, diaper…" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <div id="results" class="results" hidden></div>
+    </div>
+
+    <div id="feedback" class="feedback" hidden aria-live="polite"></div>
+
+    <div class="card">
+      <div class="row between">
+        <h2>Today</h2>
+        <span class="muted" id="todayTotal">0 g</span>
+      </div>
+      <ul id="todayList" class="entries"></ul>
+      <p class="empty" id="todayEmpty">Nothing logged yet. Search above to add the first thing.</p>
+    </div>
+
+    <button class="link" id="sampleBtn" type="button">Load a sample week to see how it works</button>
+
+    <div class="card" style="margin-top:14px">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>Search the thing you threw away.</li>
+        <li>Tap the bin you actually put it in.</li>
+        <li>Your week shows what stayed out of landfill, and the one item to fix.</li>
+      </ol>
+    </div>
+
+    <p class="foot">Everything you log stays in this browser.</p>
+  </section>
+
+  <!-- WEEK ----------------------------------------------------------- -->
+  <section id="view-week" class="view" hidden>
+
+    <div class="card">
+      <div class="ring-wrap">
+        <div class="ring-box">
+          <svg class="ring" width="124" height="124" viewBox="0 0 124 124" aria-hidden="true">
+            <circle cx="62" cy="62" r="54" fill="none" stroke="#EDE6DA" stroke-width="12"></circle>
+            <circle id="ringArc" cx="62" cy="62" r="54" fill="none" stroke="#2E7D46" stroke-width="12"
+                    stroke-linecap="round" transform="rotate(-90 62 62)"
+                    stroke-dasharray="339.29" stroke-dashoffset="339.29"></circle>
+          </svg>
+          <div class="ring-text">
+            <div class="ring-num" id="rateNum">0%</div>
+          </div>
+        </div>
+        <div>
+          <h2>Kept out of landfill</h2>
+          <p class="muted" id="rateCaption">Log something to see your week</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><b id="statTotal">0 g</b><span>total waste</span></div>
+        <div class="stat"><b id="statItems">0</b><span>items logged</span></div>
+        <div class="stat"><b id="statWrong">0</b><span>wrong bin</span></div>
+      </div>
+    </div>
+
+    <div class="card" id="worstBox" hidden>
+      <h2>The one to fix</h2>
+      <div class="worst" style="margin-top:10px">
+        <h3 id="worstTitle">Milk packet</h3>
+        <p id="worstBody"></p>
+        <p class="fix" id="worstRule"></p>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Where your week went</h2>
+      <div class="bins-breakdown" id="breakdown"></div>
+      <div class="days" id="days"></div>
+    </div>
+
+    <div class="buttons">
+      <button class="btn" id="shareBtn" type="button">Share my week</button>
+      <button class="btn secondary" id="resetBtn" type="button">New week</button>
+    </div>
+
+    <p class="foot">Diverted means it went into the green or blue stream, the two Chennai actually composts or recycles.</p>
+  </section>
+
+  <!-- BINS ----------------------------------------------------------- -->
+  <section id="view-bins" class="view" hidden>
+    <div class="card">
+      <h2>The four streams</h2>
+      <p class="muted" style="margin:6px 0 14px">Greater Chennai Corporation made four-stream segregation mandatory in October 2026. This is what goes where.</p>
+      <div id="binReference"></div>
+    </div>
+
+    <div class="card">
+      <h2>Where the rules come from</h2>
+      <ul class="sources" id="sources"></ul>
+    </div>
+  </section>
+
+  <nav class="tabs" aria-label="Views">
+    <button type="button" data-view="log" aria-selected="true"><span class="ico">✎</span>Log</button>
+    <button type="button" data-view="week" aria-selected="false"><span class="ico">◔</span>Week</button>
+    <button type="button" data-view="bins" aria-selected="false"><span class="ico">▤</span>Bins</button>
+  </nav>
+
+</div>
+
+<!-- Which bin did you use? -->
+<div class="sheet" id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet-inner">
+    <h2 id="sheetTitle">Which bin did it go in?</h2>
+    <p class="q"><span id="sheetItem"></span></p>
+    <div class="bin-options" id="binOptions"></div>
+    <button class="cancel" id="cancelBin" type="button">Cancel</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
