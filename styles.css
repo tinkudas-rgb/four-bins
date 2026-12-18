@@ -431,3 +431,21 @@ p { margin: 0 0 10px; }
   .app { max-width: 760px; }
   .tabs { padding: 0 calc((100vw - 760px) / 2); }
 }
+
+/* Camera */
+
+.photo-actions { display: flex; gap: 10px; margin-top: 14px; }
+.photo-actions .btn { margin-top: 0; }
+
+.privacy { margin: 10px 0 0; font-size: 12px; color: var(--ink-faint); }
+
+.vision {
+  border-left: 3px solid var(--ink);
+  padding: 2px 0 2px 12px;
+  margin: 20px 0 0;
+}
+
+.vision p { margin: 0 0 8px; font-size: 14px; }
+.vision .vision-bin { margin: 2px 0 8px; font-size: 22px; letter-spacing: -0.4px; }
+.vision .vision-actions { display: flex; gap: 10px; margin-top: 14px; }
+.vision .link { padding: 6px 0; }
