@@ -205,7 +205,7 @@ function renderWeek() {
   // The headline number
   $("#rateNum").textContent = week.rate + "%";
   $("#rateCaption").textContent = week.total
-    ? fmtWeight(week.diverted) + " of " + fmtWeight(week.total) + " went to the green or blue stream"
+    ? fmtWeight(week.diverted) + " of " + fmtWeight(week.total) + " you logged went into the green or blue stream"
     : "Log something to see your week";
 
   $("#statTotal").textContent = fmtWeight(week.total);
@@ -429,8 +429,8 @@ function drawCard() {
 
   ctx.fillStyle = soft;
   ctx.font = "400 30px ui-sans-serif, system-ui, sans-serif";
-  ctx.fillText("diverted from landfill this week", 84, 452);
-  ctx.fillText(fmtWeight(week.diverted) + " of " + fmtWeight(week.total) + " kept in the green and blue streams", 84, 498);
+  ctx.fillText("sorted into the right stream this week", 84, 452);
+  ctx.fillText(fmtWeight(week.diverted) + " of " + fmtWeight(week.total) + " you logged", 84, 498);
 
   // Bars per bin
   let y = 580;
