@@ -110,8 +110,15 @@ function computeWeek() {
     if (!entry.unlisted && entry.bin !== entry.correct) mistakes.push(entry);
   }
 
+  // Accuracy is the weight sorted correctly, against the rules we know.
+  // Items outside the list have no rule to check, so they count as correct.
+  let correctWeight = 0;
+  for (const entry of state.entries) {
+    if (!inWeek(entry)) continue;
+    if (entry.unlisted || entry.bin === entry.correct) correctWeight += gramsOf(entry);
+  }
   const diverted = byBin.wet + byBin.dry;
-  const rate = total > 0 ? Math.round((diverted / total) * 100) : 0;
+  const rate = total > 0 ? Math.round((correctWeight / total) * 100) : 0;
 
   // Group mistakes by item and pick the one carrying the most weight.
   const groups = {};
@@ -125,7 +132,7 @@ function computeWeek() {
   }
   const worst = Object.values(groups).sort((a, b) => b.grams - a.grams)[0] || null;
 
-  return { byBin, total, items, diverted, rate, mistakes, worst };
+  return { byBin, total, items, diverted, correctWeight, rate, mistakes, worst };
 }
 
 /* --------------------------------------------------------------- render */
@@ -209,7 +216,7 @@ function renderWeek() {
   // The headline number
   $("#rateNum").textContent = week.rate + "%";
   $("#rateCaption").textContent = week.total
-    ? fmtWeight(week.diverted) + " of " + fmtWeight(week.total) + " you logged went into the green or blue stream"
+    ? fmtWeight(week.correctWeight) + " of " + fmtWeight(week.total) + " you logged went into the right stream"
     : "Log something to see your week";
 
   $("#statTotal").textContent = fmtWeight(week.total);
@@ -714,8 +721,8 @@ function drawCard() {
 
   ctx.fillStyle = soft;
   ctx.font = "400 30px ui-sans-serif, system-ui, sans-serif";
-  ctx.fillText("sorted into the right stream this week", 84, 452);
-  ctx.fillText(fmtWeight(week.diverted) + " of " + fmtWeight(week.total) + " you logged", 84, 498);
+  ctx.fillText("of everything you logged went in the right bin", 84, 452);
+  ctx.fillText(fmtWeight(week.correctWeight) + " of " + fmtWeight(week.total) + " this week", 84, 498);
 
   // Bars per bin
   let y = 580;
@@ -914,7 +921,7 @@ function wire() {
           const name = query.charAt(0).toUpperCase() + query.slice(1);
           input.value = "";
           results.hidden = true;
-          openBinSheet({ name, grams: UNLISTED_GRAMS, correct: key, unlisted: true });
+          addEntry({ name, grams: UNLISTED_GRAMS, correct: key, unlisted: true }, key, 1);
         });
         chips.appendChild(chip);
       }
