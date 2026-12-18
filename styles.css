@@ -434,10 +434,14 @@ p { margin: 0 0 10px; }
 
 /* Camera */
 
-.photo-actions { display: flex; gap: 10px; margin-top: 14px; }
+/* Hidden by default. The photo controls only appear once the health check
+   confirms a Worker is answering, so a failed script leaves no dead button. */
+.photo-actions { display: none; gap: 10px; margin-top: 14px; }
+body.vision-on .photo-actions { display: flex; }
 .photo-actions .btn { margin-top: 0; }
 
-.privacy { margin: 10px 0 0; font-size: 12px; color: var(--ink-faint); }
+.privacy { display: none; margin: 10px 0 0; font-size: 12px; color: var(--ink-faint); }
+body.vision-on .privacy { display: block; }
 
 .vision {
   border-left: 3px solid var(--ink);
