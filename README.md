@@ -24,13 +24,9 @@ On a laptop with no camera, the "Choose a photo" button takes a picture file ins
 
 The photo buttons only appear when the Worker answers its health check, so the version you are looking at is the search version. The Worker code is in `vision-worker.js` with its config in `wrangler.toml`.
 
-To switch the camera on later, without touching the page:
+The page itself makes no request to it. The photo buttons are hidden in CSS and are only revealed if a health check is added back and passes, which is a deliberate choice: a copy with no Worker is a clean search-only app rather than two dead buttons.
 
-1. Create the Worker on Cloudflare and set the Gemini key as a secret named `GEMINI_API_KEY`.
-2. Deploy `vision-worker.js` to it.
-3. Reload the page. The health check passes, the two photo buttons appear, and the camera path is live.
-
-Until then the page is complete and the search covers the same rules.
+To switch the camera on later, add the health check back to `app.js`, deploy `vision-worker.js` to Cloudflare with the Gemini key as a secret named `GEMINI_API_KEY`, and the buttons appear.
 
 ## Two layers
 
@@ -40,7 +36,7 @@ The camera answers in two layers, and the page says which one you are looking at
 
 **Everything else.** The model reasons from the same four stream definitions and the rule text, which travel in the request, and returns a bin with a confidence. Above the threshold the card shows the answer with a plain caution that it came from the rules, not from a checked list. At or below it, the card refuses to name a bin and hands over to the search. A question beats a wrong confident answer.
 
-The search covers 70 items and works everywhere, whether or not the camera is on.
+The search covers 71 items and works everywhere, whether or not the camera is on.
 
 ## How it works
 
@@ -52,7 +48,11 @@ The photo goes to a small Cloudflare Worker, which asks Gemini what the object i
 
 ## What "sorting accuracy" means
 
-It is the weight you logged into the green or blue stream, divided by everything you logged that week. It measures whether you sorted correctly. It does not measure what happened to the waste after collection, which this app cannot see. The green and blue streams are the two Chennai actually composts or recycles, which is where the four-stream rule comes from.
+It is the weight you logged whose recorded bin matches the stream the rules assign, across all four streams, divided by the weight of everything on the list that you logged that week. A battery put in the dry bin counts against you, even though dry is one of the two streams the city recycles.
+
+Items outside the list are logged and shown, but they are left out of both the top and the bottom of that fraction, because there is no rule to check them against. The week view says how much weight that was.
+
+It measures whether you sorted correctly. It does not measure what happened to the waste after collection, which this app cannot see.
 
 ## The weights are approximate
 
@@ -60,7 +60,7 @@ Every item carries a typical weight in grams. Those figures are our own rough es
 
 ## Privacy
 
-A photo you take is sent to Google's Gemini to be identified, and comes back with an answer. Nothing is stored on a server: the app keeps your log and the photo cache in this browser only, and there is no account, no analytics and no tracking.
+Nothing leaves the device. The log stays in this browser, there is no account, no server, no analytics, and the page makes no third-party request at all.
 
 ## Run it
 
