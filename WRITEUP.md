@@ -21,13 +21,15 @@ You point it at the item. It works out what it is and answers using Chennai's ru
 3. **Bin and amount sheet.** Pick an item from the search, then tap which bin you actually used and how many. A wrong bin is named on the spot, with the rule.
 4. **Week.** Sorting accuracy as the headline number, the weight behind it, total waste, items logged, wrong bins, the single item that cost the most weight in the wrong stream, the four streams by weight, a seven day strip, and a share card.
 
-## The supported set
+## Two layers
 
-The camera covers 19 household items that look unmistakably like themselves in a photo: plastic water bottle, glass bottle, metal can, newspaper, cardboard box, milk packet, tetra pack, banana peel, egg shells, tea leaves, coconut shell, AA battery, CFL bulb, tube light, old mobile phone, charger, diaper, paint can, aerosol can.
+The camera answers in two layers, and the page says which one you are looking at.
 
-Ambiguous items are deliberately out: foil, flexible wrappers, chips packets, clothes, footwear, sanitary napkins, earphones. A photo of those could be several different objects, and a wrong confident answer is worse than a question.
+**Tested items.** 19 household things that look unmistakably like themselves in a photo: plastic water bottle, glass bottle, metal can, newspaper, cardboard box, milk packet, tetra pack, banana peel, egg shells, tea leaves, coconut shell, AA battery, CFL bulb, tube light, old mobile phone, charger, diaper, paint can, aerosol can. These are what the demo shows and what we claim.
 
-Everything outside the set falls back to the search, which covers 70 items, and the page says plainly that the item is not in the camera's list yet. Scoped and finished beats wide and guessing. Widening the set is the next step.
+**Everything else.** The model reasons from the same four stream definitions and rule text, which travel in the request rather than sitting in the model's memory, and returns a bin with a confidence. Above the threshold the card shows the answer and says plainly that it came from the rules rather than a checked list. At or below it, the card refuses to name a bin and hands over to the search. A question beats a wrong confident answer, and that refusal is a real path in the interface, not a footnote.
+
+The search covers 70 items and works everywhere.
 
 ## How it was built
 
