@@ -18,7 +18,7 @@ A phone page that tells you which of Chennai's four bins a thing goes in, and ke
 
 ## How it was built
 
-Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies. Four small files a judge can read in a few minutes, plus a small Cloudflare Worker.
+Plain HTML, CSS and JavaScript. No framework, no build step, no dependencies. Five files a judge can read in a few minutes, plus a Cloudflare Worker that is in the repo but not deployed.
 
 - `data.js` holds the four streams, the item list, the supported set and the rules text as plain objects.
 - `app.js` holds the state, the week maths, the search, the camera, the share card.
@@ -46,7 +46,7 @@ The interesting part of segregation is not the four bins, it is the twenty ambig
 
 **The problem.** Chennai's dry waste stream is contaminated by wet food waste and by domestic hazardous items that should never enter it, which drags recyclables down to landfill and puts batteries, bulbs and e-waste into the general stream. The Corporation can mandate four streams, but the decision that breaks a bag is made at the kitchen bin by someone who is not sure where one item goes.
 
-**How it is measured.** The app reports sorting accuracy: the weight logged into the green and blue streams divided by everything logged that week. That measures whether the household sorted correctly, not what happened after collection, which the app cannot see. The second number is misplaced weight, the weight of items whose recorded bin does not match the stream the rules assign, grouped by item, which names the specific habit to fix. The Corporation notice of 28 October 2026 says proper segregation enables recycling and composting downstream; it does not claim that segregation alone proves it happened, and neither does this app.
+**How it is measured.** The app reports sorting accuracy: the weight logged whose recorded bin matches the stream the rules assign, across all four streams, divided by the weight of everything on the list that was logged that week. A battery put in the dry bin counts against the household even though dry is one of the two streams the city recycles. Items outside the list are logged and shown but left out of both sides of the fraction, and the app says how much weight that was. The second number is misplaced weight, grouped by item, which names the specific habit to fix. The Corporation notice of 28 October 2026 says proper segregation enables recycling and composting downstream; it does not claim that segregation alone proves it happened, and neither does this app.
 
 ## Sources
 
