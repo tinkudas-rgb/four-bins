@@ -120,7 +120,8 @@ function computeWeek() {
   }
 
   // Accuracy is the weight sorted correctly, against the rules we know.
-  // Items outside the list have no rule to check, so they count as correct.
+  // Items outside the list have no rule to check, so they sit outside the
+  // fraction entirely and are reported separately.
   let correctWeight = 0;
   for (const entry of entries()) {
     if (!inWeek(entry)) continue;
@@ -167,7 +168,12 @@ function renderToday() {
   $("#todayEmpty").hidden = todays.length > 0;
 
   let total = 0;
+  let unlistedToday = 0;
   for (const entry of todays) {
+    if (entry.unlisted) {
+      unlistedToday += gramsOf(entry);
+      continue;
+    }
     total += gramsOf(entry);
     const bin = BINS[entry.bin];
     const wrong = !entry.unlisted && entry.bin !== entry.correct;
@@ -220,7 +226,8 @@ function renderToday() {
     list.appendChild(li);
   }
 
-  $("#todayTotal").textContent = fmtWeight(total);
+  $("#todayTotal").textContent =
+    fmtWeight(total) + (unlistedToday > 0 ? " listed, plus " + fmtWeight(unlistedToday) + " not on the list" : "");
 }
 
 function renderWeek() {
@@ -229,7 +236,7 @@ function renderWeek() {
   // The headline number
   $("#rateNum").textContent = week.rate + "%";
   $("#rateCaption").textContent = week.total
-    ? fmtWeight(week.correctWeight) + " of " + fmtWeight(week.total) + " you logged was sorted correctly"
+    ? fmtWeight(week.correctWeight) + " of " + fmtWeight(week.total) + " of listed items was sorted correctly"
     : "Log something to see your week";
 
   $("#statTotal").textContent = fmtWeight(week.total);
@@ -1049,15 +1056,12 @@ function wire() {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "bin-option";
-    const swatch = document.createElement("span");
-    swatch.className = "swatch";
     const name = document.createElement("span");
     name.className = "name";
     name.textContent = bin.name;
     const colour = document.createElement("span");
     colour.className = "colour";
     colour.textContent = bin.colour;
-    button.appendChild(swatch);
     button.appendChild(name);
     button.appendChild(colour);
     button.addEventListener("click", () => {
