@@ -559,9 +559,11 @@ async function checkVision() {
     const response = await fetch(VISION_URL + "health", { method: "GET" });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error("off");
+    document.body.classList.add("vision-on");
     actions.hidden = false;
     note.hidden = false;
   } catch (err) {
+    document.body.classList.remove("vision-on");
     actions.hidden = true;
     note.hidden = true;
   }
