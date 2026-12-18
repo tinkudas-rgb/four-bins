@@ -20,6 +20,18 @@ You point it at the item. It works out what it is and answers using Chennai's ru
 
 On a laptop with no camera, the "Choose a photo" button takes a picture file instead, and the search box works everywhere regardless.
 
+## The camera is built but switched off
+
+The photo buttons only appear when the Worker answers its health check, so the version you are looking at is the search version. The Worker code is in `vision-worker.js` with its config in `wrangler.toml`.
+
+To switch the camera on later, without touching the page:
+
+1. Create the Worker on Cloudflare and set the Gemini key as a secret named `GEMINI_API_KEY`.
+2. Deploy `vision-worker.js` to it.
+3. Reload the page. The health check passes, the two photo buttons appear, and the camera path is live.
+
+Until then the page is complete and the search covers the same rules.
+
 ## The supported set
 
 The camera is built for a defined set of household items, and says so when something falls outside it rather than guessing. The set is listed in `data.js` as `SUPPORTED`:
