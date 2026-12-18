@@ -32,17 +32,15 @@ To switch the camera on later, without touching the page:
 
 Until then the page is complete and the search covers the same rules.
 
-## The supported set
+## Two layers
 
-The camera is built for a defined set of household items that look unmistakably like themselves in a photo. It says so when something falls outside the set rather than guessing. The list is in `data.js` as `SUPPORTED`:
+The camera answers in two layers, and the page says which one you are looking at.
 
-plastic water bottle, glass bottle, metal can, newspaper, cardboard box, milk packet, tetra pack, banana peel, egg shells, tea leaves, coconut shell, AA battery, CFL bulb, tube light, old mobile phone, charger, diaper, paint can, aerosol can.
+**Tested items.** 19 household things that look unmistakably like themselves in a photo: plastic water bottle, glass bottle, metal can, newspaper, cardboard box, milk packet, tetra pack, banana peel, egg shells, tea leaves, coconut shell, AA battery, CFL bulb, tube light, old mobile phone, charger, diaper, paint can, aerosol can. These are the ones the demo shows and the ones we claim. The card says "one of the tested items".
 
-Ambiguous items are deliberately out: foil, flexible wrappers, chips packets, clothes, footwear, sanitary napkins, earphones. A photo of those could reasonably be several different objects, and a wrong confident answer is worse than a question.
+**Everything else.** The model reasons from the same four stream definitions and the rule text, which travel in the request, and returns a bin with a confidence. Above the threshold the card shows the answer with a plain caution that it came from the rules, not from a checked list. At or below it, the card refuses to name a bin and hands over to the search. A question beats a wrong confident answer.
 
-Everything outside the set falls back to the search box, which covers 70 items. Each supported item carries its bin, the rule it cites, what to do before it goes out, what happens after collection, and its approximate weight.
-
-Widening the set is the next step, not a promise.
+The search covers 70 items and works everywhere, whether or not the camera is on.
 
 ## How it works
 
