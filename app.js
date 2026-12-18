@@ -47,6 +47,11 @@ function saveState() {
 }
 
 let state = loadState();
+let sample = { active: false, entries: [] }; // a demo week, kept apart from the real log
+
+function entries() {
+  return sample.active ? sample.entries : state.entries;
+}
 let pendingItem = null; // the item waiting for "which bin did you use"
 let pendingCount = 1;   // how many of it, chosen in the same sheet
 
@@ -58,9 +63,8 @@ function gramsOf(entry) {
 
 function fmtWeight(g) {
   if (g >= 1000) {
-    const kg = g / 1000;
-    if (kg >= 10) return Math.round(kg) + " kg";
-    return kg.toFixed(2).replace(/0$/, "") + " kg";
+    const kg = Math.round((g / 1000) * 100) / 100;
+    return kg + " kg";
   }
   return Math.round(g) + " g";
 }
@@ -101,9 +105,14 @@ function computeWeek() {
   let items = 0;
   const mistakes = [];
 
-  for (const entry of state.entries) {
+  let unlistedWeight = 0;
+  for (const entry of entries()) {
     if (!inWeek(entry)) continue;
     const g = gramsOf(entry);
+    if (entry.unlisted) {
+      unlistedWeight += g;
+      continue;
+    }
     byBin[entry.bin] += g;
     total += g;
     items += entry.count;
@@ -113,9 +122,9 @@ function computeWeek() {
   // Accuracy is the weight sorted correctly, against the rules we know.
   // Items outside the list have no rule to check, so they count as correct.
   let correctWeight = 0;
-  for (const entry of state.entries) {
+  for (const entry of entries()) {
     if (!inWeek(entry)) continue;
-    if (entry.unlisted || entry.bin === entry.correct) correctWeight += gramsOf(entry);
+    if (!entry.unlisted && entry.bin === entry.correct) correctWeight += gramsOf(entry);
   }
   const diverted = byBin.wet + byBin.dry;
   const rate = total > 0 ? Math.round((correctWeight / total) * 100) : 0;
@@ -132,13 +141,17 @@ function computeWeek() {
   }
   const worst = Object.values(groups).sort((a, b) => b.grams - a.grams)[0] || null;
 
-  return { byBin, total, items, diverted, correctWeight, rate, mistakes, worst };
+  // Wrong bin counts units, the same unit as items logged.
+  const wrongUnits = mistakes.reduce((sum, e) => sum + e.count, 0);
+
+  return { byBin, total, items, diverted, correctWeight, rate, mistakes, worst, wrongUnits, unlistedWeight };
 }
 
 /* --------------------------------------------------------------- render */
 
 function render() {
   $("#weekLabel").textContent = weekLabel();
+  $("#sampleBanner").hidden = !sample.active;
   renderToday();
   renderWeek();
 }
@@ -146,7 +159,7 @@ function render() {
 function renderToday() {
   const list = $("#todayList");
   const today = todayISO();
-  const todays = state.entries
+  const todays = entries()
     .filter((e) => entryDay(e) === today)
     .sort((a, b) => b.ts - a.ts);
 
@@ -221,7 +234,16 @@ function renderWeek() {
 
   $("#statTotal").textContent = fmtWeight(week.total);
   $("#statItems").textContent = String(week.items);
-  $("#statWrong").textContent = String(week.mistakes.length);
+  $("#statWrong").textContent = String(week.wrongUnits);
+
+  const unlistedNote = $("#unlistedNote");
+  if (week.unlistedWeight > 0) {
+    unlistedNote.hidden = false;
+    unlistedNote.textContent =
+      "Left out of the figure: " + fmtWeight(week.unlistedWeight) + " from items that are not on the list, so there is no rule to check them against.";
+  } else {
+    unlistedNote.hidden = true;
+  }
 
   // Worst item
   const worstBox = $("#worstBox");
@@ -243,6 +265,50 @@ function renderWeek() {
     $("#worstRule").textContent = correct.name + " bin: " + STREAM_RULES[correct.key];
   } else {
     worstBox.hidden = true;
+  }
+
+  // Earlier this week, so a mistake on another day can still be fixed
+  const pastBox = $("#pastBox");
+  const pastList = $("#pastList");
+  const today = todayISO();
+  const earlier = entries()
+    .filter((e) => inWeek(e) && entryDay(e) !== today)
+    .sort((a, b) => b.ts - a.ts);
+
+  pastList.innerHTML = "";
+  pastBox.hidden = earlier.length === 0;
+  let lastDay = "";
+  for (const entry of earlier) {
+    const day = entryDay(entry);
+    if (day !== lastDay) {
+      lastDay = day;
+      const head = document.createElement("p");
+      head.className = "past-day";
+      head.textContent = fmtDay(day);
+      pastList.appendChild(head);
+    }
+    const row = document.createElement("div");
+    row.className = "past-row";
+
+    const name = document.createElement("span");
+    name.className = "past-name";
+    name.textContent = entry.item + (entry.count > 1 ? " ×" + entry.count : "");
+
+    const meta = document.createElement("span");
+    meta.className = "past-meta";
+    meta.textContent = BINS[entry.bin].name + " · " + fmtWeight(gramsOf(entry));
+
+    const del = document.createElement("button");
+    del.type = "button";
+    del.className = "del";
+    del.textContent = "×";
+    del.setAttribute("aria-label", "Remove " + entry.item + " from " + fmtDay(day));
+    del.addEventListener("click", () => removeEntry(entry.id));
+
+    row.appendChild(name);
+    row.appendChild(meta);
+    row.appendChild(del);
+    pastList.appendChild(row);
   }
 
   // Bin breakdown
@@ -287,7 +353,7 @@ function renderWeek() {
     d.setDate(d.getDate() + i);
     const key = isoDate(d);
     let g = 0;
-    for (const entry of state.entries) {
+    for (const entry of entries()) {
       if (entryDay(entry) === key) g += gramsOf(entry);
     }
     perDay.push({ key, g, label: d.toLocaleDateString(undefined, { weekday: "narrow" }) });
@@ -316,16 +382,20 @@ function renderWeek() {
 /* -------------------------------------------------------------- actions */
 
 function changeCount(id, delta) {
-  const entry = state.entries.find((e) => e.id === id);
+  const entry = entries().find((e) => e.id === id);
   if (!entry) return;
   entry.count = Math.max(1, Math.min(20, entry.count + delta));
-  saveState();
+  if (!sample.active) saveState();
   render();
 }
 
 function removeEntry(id) {
-  state.entries = state.entries.filter((e) => e.id !== id);
-  saveState();
+  if (sample.active) {
+    sample.entries = sample.entries.filter((e) => e.id !== id);
+  } else {
+    state.entries = state.entries.filter((e) => e.id !== id);
+    saveState();
+  }
   render();
 }
 
@@ -340,8 +410,12 @@ function addEntry(item, binUsed, count) {
     unlisted: !!item.unlisted,
     ts: Date.now()
   };
-  state.entries.push(entry);
-  saveState();
+  if (sample.active) {
+    sample.entries.push(entry);
+  } else {
+    state.entries.push(entry);
+    saveState();
+  }
   render();
   showFeedback(entry);
   window.scrollTo({ top: 0, behavior: "smooth" });
@@ -380,6 +454,12 @@ function showFeedback(entry) {
     const next = document.createElement("p");
     next.textContent = "After collection: " + ((detail && detail.next) || BIN_NEXT[entry.correct]);
     box.appendChild(next);
+    const item = itemById(entry.item);
+    if (item && item.note) {
+      const extra = document.createElement("p");
+      extra.textContent = item.note;
+      box.appendChild(extra);
+    }
     return;
   }
 
@@ -550,25 +630,6 @@ async function analysePhoto(file) {
   }
 }
 
-// The camera only appears if the Worker answers, so a copy with no Worker
-// deployed is a clean search-only app rather than two dead buttons.
-async function checkVision() {
-  const actions = $("#photoActions");
-  const note = $("#privacyNote");
-  try {
-    const response = await fetch(VISION_URL + "health", { method: "GET" });
-    const data = await response.json();
-    if (!response.ok || !data.ok) throw new Error("off");
-    document.body.classList.add("vision-on");
-    actions.hidden = false;
-    note.hidden = false;
-  } catch (err) {
-    document.body.classList.remove("vision-on");
-    actions.hidden = true;
-    note.hidden = true;
-  }
-}
-
 function showVisionProblem(kind) {
   const box = $("#vision");
   box.hidden = false;
@@ -700,19 +761,32 @@ function renderVision(result) {
 /* ---------------------------------------------------------- bin sheet */
 
 
+let sheetFromHistory = false;
+
 function openBinSheet(item) {
   pendingItem = item;
   pendingCount = 1;
   $("#sheetCount").textContent = "1";
-  $("#sheetItem").textContent = item.name;
+  $("#sheetItem").textContent = item.name + " · about " + item.grams + " g each";
   $("#sheet").hidden = false;
   document.body.style.overflow = "hidden";
+  try {
+    history.pushState({ sheet: true }, "");
+    sheetFromHistory = true;
+  } catch (err) {
+    // Older browsers: the Cancel button still closes it.
+  }
 }
 
-function closeBinSheet() {
+function closeBinSheet(fromHistory) {
   pendingItem = null;
   $("#sheet").hidden = true;
   document.body.style.overflow = "";
+  if (sheetFromHistory && !fromHistory) {
+    sheetFromHistory = false;
+    try { history.back(); } catch (err) { /* nothing to unwind */ }
+  }
+  sheetFromHistory = false;
 }
 
 /* --------------------------------------------------------------- share */
@@ -741,12 +815,12 @@ function drawCard() {
   // Big number
   ctx.fillStyle = "#0B5CFF";
   ctx.font = "700 200px ui-sans-serif, system-ui, sans-serif";
-  ctx.fillText(week.rate + "%", 80, 400);
+  ctx.fillText(week.total > 0 ? week.rate + "%" : "0", 80, 400);
 
   ctx.fillStyle = soft;
   ctx.font = "400 30px ui-sans-serif, system-ui, sans-serif";
-  ctx.fillText("of everything you logged went in the right bin", 84, 452);
-  ctx.fillText(fmtWeight(week.correctWeight) + " of " + fmtWeight(week.total) + " this week", 84, 498);
+  ctx.fillText(week.total > 0 ? "of everything you logged went in the right bin" : "nothing logged this week", 84, 452);
+  if (week.total > 0) ctx.fillText(fmtWeight(week.correctWeight) + " of " + fmtWeight(week.total) + " this week", 84, 498);
 
   // Bars per bin
   let y = 580;
@@ -841,31 +915,35 @@ async function shareCard() {
 /* --------------------------------------------------------- sample week */
 
 function loadSampleWeek() {
+  if (sample.active) return;
+  const ok = window.confirm("This opens a sample week so you can see how it works. Your own log stays exactly as it is.");
+  if (!ok) return;
+
   const now = Date.now();
   const day = 24 * 60 * 60 * 1000;
-  const sample = [
+  const rows = [
     ["Vegetable peels", "wet", 2, 0],
     ["Leftover rice", "wet", 1, 0],
     ["Tea leaves", "wet", 2, 1],
-    ["Milk packet", "wet", 2, 1], // wrong: should be dry
+    ["Milk packet", "wet", 2, 1],
     ["Newspaper", "dry", 1, 1],
     ["Plastic water bottle", "dry", 3, 2],
     ["Diaper", "sanitary", 1, 2],
     ["Banana peel", "wet", 3, 3],
     ["Cardboard box", "dry", 1, 3],
-    ["AA battery", "dry", 2, 4], // wrong: should be hazardous
+    ["AA battery", "dry", 2, 4],
     ["Chips packet", "dry", 2, 4],
     ["Sanitary napkin", "sanitary", 2, 5],
     ["Glass bottle", "dry", 1, 5],
     ["Egg shells", "wet", 2, 6]
   ];
 
-  state = { weekStart: weekRange().start, entries: [] };
-  for (const [name, bin, count, daysAgo] of sample) {
+  sample.entries = [];
+  for (const [name, bin, count, daysAgo] of rows) {
     const item = itemById(name);
     if (!item) continue;
-    state.entries.push({
-      id: String(now) + Math.random().toString(16).slice(2, 6),
+    sample.entries.push({
+      id: "s" + String(now) + Math.random().toString(16).slice(2, 6),
       item: item.n,
       grams: item.g,
       correct: item.b,
@@ -875,14 +953,23 @@ function loadSampleWeek() {
       ts: now - daysAgo * day
     });
   }
-  saveState();
+  sample.active = true;
   render();
   setView("week");
+}
+
+function exitSample() {
+  sample.active = false;
+  sample.entries = [];
+  render();
+  setView("log");
 }
 
 /* ----------------------------------------------------------------- nav */
 
 function setView(name) {
+  const feedback = $("#feedback");
+  if (feedback) feedback.hidden = true;
   for (const view of ["log", "week", "bins"]) {
     $("#view-" + view).hidden = view !== name;
   }
@@ -964,7 +1051,6 @@ function wire() {
     button.className = "bin-option";
     const swatch = document.createElement("span");
     swatch.className = "swatch";
-    swatch.style.background = bin.hex;
     const name = document.createElement("span");
     name.className = "name";
     name.textContent = bin.name;
@@ -1011,6 +1097,11 @@ function wire() {
       if (file) analysePhoto(file);
     });
   }
+
+  $("#exitSample").addEventListener("click", exitSample);
+  window.addEventListener("popstate", () => {
+    if (!$("#sheet").hidden) closeBinSheet(true);
+  });
 
   $("#shareBtn").addEventListener("click", shareCard);
   $("#sampleBtn").addEventListener("click", loadSampleWeek);
@@ -1059,4 +1150,3 @@ function wire() {
 wire();
 render();
 setView("log");
-checkVision();
